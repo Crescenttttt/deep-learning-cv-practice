@@ -65,10 +65,17 @@ def main() -> int:
     p.add_argument("--copy-paste", type=float, default=0.0, help="copy-paste 增广概率（利好小目标/类别不平衡，3.2.3）")
     p.add_argument("--device", default="0", help="GPU 编号，或 'cpu'")
     p.add_argument("--workers", type=int, default=8, help="DataLoader worker 数（Windows 高分辨率易崩，调小如 4/2）")
-    p.add_argument("--resume", action="store_true", help="从上次中断处续训")
+    p.add_argument("--seed", type=int, default=0, help="随机种子（多种子重复实验用，默认 0 与历史实验一致）")
+    p.add_argument("--resume", action="store_true", help="从上次中断处续训（--model 指向 last.pt）")
     args = p.parse_args()
 
     model = load_model(args.model)
+    if args.resume:
+        # 续训只传 resume/device：ultralytics 会用显式传入的 imgsz/batch 覆盖 checkpoint 里的值
+        # （trainer.check_resume），而本脚本 --imgsz 默认 640，曾导致 1280 实验续训后掉回 640。
+        model.train(resume=True, device=args.device)
+        print(f"\n续训完成，结果在 runs/detect/{args.name}/")
+        return 0
     model.train(
         data=args.data,
         epochs=args.epochs,
@@ -82,9 +89,9 @@ def main() -> int:
         copy_paste=args.copy_paste,
         device=args.device,
         workers=args.workers,
+        seed=args.seed,
         project="runs/detect",  # 固定输出到本仓库内（否则会落到 ultralytics 全局 runs_dir）
         name=args.name,
-        resume=args.resume,
     )
     print(f"\n训练完成，结果在 runs/detect/{args.name}/（best.pt 用于 eval.py）")
     return 0
