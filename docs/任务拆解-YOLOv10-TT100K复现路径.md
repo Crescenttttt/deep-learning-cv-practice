@@ -174,7 +174,7 @@
 
 - [x] **3.4.1** **NMS-free 验证**：`scripts/ablation_nms.py` 同权重对比 → 无NMS(one2one) mAP@0.5 0.4153/后处理0.10ms vs 带NMS(one2many) 0.4385/0.69ms，**精度近无损、后处理省~85%(~7×)**，复现论文 Table 3 结论（详见 experiments.md「NMS-free 消融」）
 - [x] **3.4.1b** **1280 最终模型重测 NMS 消融 + 部署口径 v10/v8 端到端延迟**（`scripts/bench_latency.py`）：后处理 0.55→0.13ms，但只占 1280 总延迟 ~2%；部署口径（conf=0.25）v10-S 29.5ms ≈ v8-S 28.8ms → 「NMS-free 延迟优势」收窄为「部署简化」（详见 experiments.md「补充（2026-12-11）」）
-- [ ] **3.4.3** **多种子重复实验**（v10-S / v8-S @1280 各补 seed 1、2，`scripts/multiseed_runner.py`，在 5090 上跑）→ 报告 mean±std，检验 0.022 差距是否超出随机波动
+- [x] **3.4.3** **多种子重复实验**（v10-S / v8-S @1280 各补 seed 1、2，`scripts/multiseed_runner.py`，在 5090 上跑）→ n=3：v10-S **0.9199±0.0010** vs v8-S **0.9401±0.0025**，差距 p=0.002 显著，且只在召回上显著（mR +0.043, p<0.001；mP 不显著）→ one2one 召回代价获统计证据（详见 experiments.md「多种子重复实验」）
 - [ ] **3.4.2** **(可选) SCDown 消融**：把 SCDown 替换回传统 3×3 stride-2 conv，对比参数/延迟/精度（需要改模型代码，**仅在时间充裕时做**）
 
 ### 3.5 结果整理与可视化（C 主责）
